@@ -254,7 +254,9 @@ function addBow(center, scale) {
     const z = rnd(-1, 1), th = rnd(0, TAU), rr = Math.sqrt(1 - z * z) * 0.10 * scale;
     put(PTS, [center[0] + rr * Math.cos(th), center[1] + z * 0.10 * scale, center[2] + rr * Math.sin(th)], [0.68, 0.18, 0.86], [0, 0, 0], rand(), 0);
   }
-}function addBud(center, axis, L) {
+}
+
+function addBud(center, axis, L) {
   const fr = frame(center, axis);
   for (let i = 0; i < 9000; i++) {
     const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
@@ -285,6 +287,82 @@ function addStem(a, ctrl, b, rad) {
   }
 }
 
+function addQuad(a, b, c, d, count, colA, colB) {
+  for (let i = 0; i < count; i++) {
+    const u = rand(), v = rand();
+    const p = [0, 1, 2].map(k => a[k] * (1-u) * (1-v) + b[k] * u * (1-v) + c[k] * u * v + d[k] * (1-u) * v);
+    const col = mix3(colA, colB, rnd(0.15, 0.9));
+    put(PTS, p, col, [0, 0, 0], rand(), 0);
+  }
+}
+
+function addJewelLine(a, b, count, color, radius = 0.009) {
+  for (let i = 0; i < count; i++) {
+    const t = rand(), j = radius * rnd(-1, 1);
+    const p = [a[0] + (b[0] - a[0]) * t + rnd(-radius, radius), a[1] + (b[1] - a[1]) * t + j, a[2] + (b[2] - a[2]) * t + rnd(-radius, radius)];
+    put(PTS, p, mix3(color, [1.0, 0.88, 0.58], rand() * 0.28), [0, 0, 0], rand(), 0);
+  }
+}
+
+function addJewelryBox() {
+  const gold = [0.78, 0.52, 0.20], goldLight = [0.98, 0.78, 0.38];
+  // Upright velvet-lined lid, set behind the ring.
+  addQuad([-0.78, -0.74, 0.26], [0.78, -0.74, 0.26], [0.78, -1.62, 0.26], [-0.78, -1.62, 0.26], 18000, [0.12, 0.018, 0.18], [0.30, 0.055, 0.34]);
+  addJewelLine([-0.78, -0.74, 0.30], [0.78, -0.74, 0.30], 1800, gold, 0.012);
+  addJewelLine([0.78, -0.74, 0.30], [0.78, -1.62, 0.30], 1600, gold, 0.012);
+  addJewelLine([0.78, -1.62, 0.30], [-0.78, -1.62, 0.30], 1800, gold, 0.012);
+  addJewelLine([-0.78, -1.62, 0.30], [-0.78, -0.74, 0.30], 1600, gold, 0.012);
+  // Deep, open case base with a plush cushion and bright gold edging.
+  addQuad([-0.83, -1.62, 0.24], [0.83, -1.62, 0.24], [0.83, -2.14, 0.24], [-0.83, -2.14, 0.24], 9000, [0.19, 0.025, 0.20], [0.38, 0.055, 0.32]);
+  addQuad([-0.82, -1.63, 0.25], [0.82, -1.63, 0.25], [0.82, -1.63, 0.98], [-0.82, -1.63, 0.98], 15000, [0.20, 0.035, 0.25], [0.42, 0.10, 0.40]);
+  addQuad([-0.83, -1.63, 0.98], [0.83, -1.63, 0.98], [0.83, -2.14, 0.98], [-0.83, -2.14, 0.98], 10000, [0.22, 0.035, 0.24], [0.43, 0.08, 0.32]);
+  addQuad([-0.83, -1.63, 0.25], [-0.83, -1.63, 0.98], [-0.83, -2.14, 0.98], [-0.83, -2.14, 0.25], 6500, [0.23, 0.035, 0.22], [0.40, 0.06, 0.30]);
+  addQuad([0.83, -1.63, 0.25], [0.83, -1.63, 0.98], [0.83, -2.14, 0.98], [0.83, -2.14, 0.25], 6500, [0.23, 0.035, 0.22], [0.40, 0.06, 0.30]);
+  addJewelLine([-0.83, -1.62, 0.99], [0.83, -1.62, 0.99], 1900, goldLight, 0.014);
+  addJewelLine([-0.83, -2.14, 0.99], [0.83, -2.14, 0.99], 1600, gold, 0.014);
+  addJewelLine([-0.83, -1.62, 0.25], [-0.83, -2.14, 0.25], 700, gold, 0.012);
+  addJewelLine([0.83, -1.62, 0.25], [0.83, -2.14, 0.25], 700, gold, 0.012);
+  // A soft ivory insert catches light behind the stone.
+  addQuad([-0.55, -1.70, 0.99], [0.55, -1.70, 0.99], [0.55, -2.02, 0.99], [-0.55, -2.02, 0.99], 5000, [0.66, 0.45, 0.42], [0.96, 0.79, 0.61]);
+}
+
+function addOpalRing() {
+  // Tilt the ring back so the stone faces upward and slightly toward the viewer.
+  const cx = 0.02, cy = -1.70, cz = 1.28, rx = 0.285, ry = 0.34, tube = 0.034;
+  const tilt = -0.68, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const place = (x, y, z) => [cx + x, cy + y * ct - z * st, cz + y * st + z * ct];
+  for (let i = 0; i < 14500; i++) {
+    const t = rnd(0, TAU), ph = rnd(0, TAU);
+    const co = Math.cos(ph), si = Math.sin(ph);
+    const p = place((rx + tube * co) * Math.cos(t), (ry + tube * co) * Math.sin(t), tube * si);
+    const glint = 0.25 + 0.28 * Math.max(0, Math.sin(t + ph));
+    put(PTS, p, mix3([0.56, 0.31, 0.11], [1.0, 0.82, 0.44], glint), [0, 0, 0], rand(), 0);
+  }
+  const oy = 0.34, oz = 0.04, orx = 0.155, ory = 0.205;
+  for (let i = 0; i < 9500; i++) {
+    const r = Math.sqrt(rand()), t = rnd(0, TAU), x = r * Math.cos(t), y = r * Math.sin(t);
+    const dome = Math.sqrt(Math.max(0, 1 - r * r));
+    const p = place(orx * x, oy + ory * y, oz + 0.065 * dome);
+    const wave = 0.5 + 0.5 * Math.sin(17 * t + 21 * r + 2.4 * Math.sin(5 * t));
+    const fleck = rand();
+    let col = mix3([0.12, 0.70, 0.82], [0.45, 0.30, 0.82], wave);
+    col = mix3(col, [0.96, 0.43, 0.76], 0.35 + 0.25 * Math.sin(8 * t - 13 * r));
+    if (fleck > 0.965) col = mix3(col, [1.0, 0.96, 0.87], 0.8);
+    const shine = 0.76 + 0.35 * dome;
+    put(PTS, p, col.map(v => Math.min(1, v * shine)), [0, 0, 0], rand(), 0);
+  }
+  // Fine gold bezel and four prongs frame the tilted oval opal.
+  for (let i = 0; i < 3600; i++) {
+    const t = rnd(0, TAU), p = place(0.172 * Math.cos(t), oy + 0.222 * Math.sin(t), oz + 0.025);
+    put(PTS, p, mix3([0.65, 0.40, 0.12], [1.0, 0.84, 0.45], rand()), [0, 0, 0], rand(), 0);
+  }
+  for (const [dx, dy] of [[-0.14, -0.17], [0.14, -0.17], [-0.14, 0.17], [0.14, 0.17]]) {
+    for (let i = 0; i < 220; i++) {
+      const a = rnd(0, TAU), b = rnd(-0.02, 0.02);
+      put(PTS, place(dx + 0.018 * Math.cos(a), oy + dy + 0.018 * Math.sin(a), oz + 0.035 + b), [0.98, 0.78, 0.36], [0, 0, 0], rand(), 0);
+    }
+  }
+}
 function buildScene() {
   const tie = [0.02, -1.40, -0.30];
   const roses = [
@@ -304,6 +382,8 @@ function buildScene() {
   addLeaf([0.22, -0.96, -0.25], [0.80, 0.32, -0.08], 2.6, 0.76);
   addLeaf([0.02, -0.25, 0.02], [0.16, 0.84, 0.40], 1.1, 0.63);
   addBow(tie, 0.9);
+  addJewelryBox();
+  addOpalRing();
   addMistletoe();
   const bins = new Map(), bh = 0.022;
   surfSamples.forEach((p, i) => { const k = Math.floor(p[1] / bh); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(i); });
@@ -410,6 +490,9 @@ requestAnimationFrame(frameLoop);
 </script>
 </body>
 </html>
+
+
+
 
 
 
